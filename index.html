@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>NP | TOURNAMENT MVP EDITION</title>
+    <style>
+        :root { --blue: #00f2ff; --purple: #bc13fe; --gold: #ffd700; --red: #ff3e3e; }
+        body { background: #050506; color: #fff; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; text-align: center; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        h1 { font-size: 3.5rem; color: var(--blue); text-shadow: 0 0 25px var(--blue); margin: 0; font-weight: 900; }
+        .mvp-badge { background: var(--gold); color: #000; padding: 5px 15px; font-weight: 900; border-radius: 5px; display: inline-block; margin-bottom: 30px; }
+
+        .leaderboard { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        .row { background: rgba(255, 255, 255, 0.02); transition: 0.2s; }
+        .row td { padding: 15px; border-top: 1px solid rgba(255,255,255,0.05); }
+        
+        .rank-2 { border-left: 8px solid var(--gold); background: rgba(255, 215, 0, 0.05) !important; }
+
+        .team-name { font-size: 1.3rem; font-weight: bold; color: #fff; display: block; text-align: left; }
+        .player-list { font-size: 0.8rem; color: #777; display: block; text-align: left; }
+        
+        .btn { 
+            padding: 10px 18px; cursor: pointer; text-transform: uppercase; font-weight: 900;
+            border-radius: 4px; transition: 0.3s; margin-left: 5px; font-size: 0.7rem;
+        }
+        .btn-claim { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+        .btn-stats { background: transparent; border: 1px solid var(--blue); color: var(--blue); }
+        .btn:hover { background: #fff; color: #000; }
+
+        /* ОКНА */
+        .overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.97); z-index: 9999; justify-content: center; align-items: center;
+        }
+        .window {
+            width: 90%; max-width: 800px; padding: 40px; border: 5px solid var(--blue);
+            background: #111; position: relative;
+        }
+        .window.gold { border-color: var(--gold); }
+        .close { position: absolute; top: 10px; right: 20px; font-size: 2.5rem; cursor: pointer; }
+
+        table.stats-table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+        table.stats-table th { border-bottom: 2px solid #333; padding: 10px; color: var(--blue); }
+        table.stats-table td { padding: 12px; border-bottom: 1px solid #222; }
+        .mvp-row { background: rgba(255, 215, 0, 0.1); color: var(--gold); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="stats-overlay" class="overlay">
+    <div class="window">
+        <span class="close" onclick="closeAll()">×</span>
+        <h2 style="color: var(--blue);">TOURNAMENT ANALYTICS (K/D)</h2>
+        <table class="stats-table">
+            <thead>
+                <tr>
+                    <th>PLAYER</th>
+                    <th>KILLS</th>
+                    <th>DEATHS</th>
+                    <th>K/D</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+            <tbody id="stats-body">
+                <tr class="mvp-row">
+                    <td>S-KAMRON</td>
+                    <td>42</td>
+                    <td>2</td>
+                    <td>21.0</td>
+                    <td>🔥 TOURNAMENT MVP</td>
+                </tr>
+                <tr><td>JOKER</td><td>28</td><td>12</td><td>2.3</td><td>PRO</td></tr>
+                <tr><td>D-WAVE</td><td>24</td><td>10</td><td>2.4</td><td>ELITE</td></tr>
+                <tr><td>T-SHOCK</td><td>21</td><td>9</td><td>2.3</td><td>ELITE</td></tr>
+                <tr><td>BEAST</td><td>19</td><td>15</td><td>1.2</td><td>STABLE</td></tr>
+                <tr><td>STORM</td><td>15</td><td>18</td><td>0.8</td><td>WEAK</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="cert-overlay" class="overlay">
+    <div class="window gold">
+        <span class="close" onclick="closeAll()">×</span>
+        <h1 style="color: var(--gold); font-family: serif;">GOLDEN CERTIFICATE</h1>
+        <p>BEST SQUAD PERFORMANCE</p>
+        <h2 style="font-size: 2.5rem;">NEON PHANTOMS</h2>
+        <div style="border: 1px solid var(--gold); padding: 20px; margin: 20px 0;">
+            <p>MVP OF THE YEAR: <span style="color: var(--gold); font-size: 1.5rem;">S-KAMRON</span></p>
+            <p>TEAMMATES: D-WAVE | T-SHOCK</p>
+        </div>
+        <p style="color: #555;">RANK #2 GLOBAL | SEASON 2026</p>
+    </div>
+</div>
+
+<div class="container">
+    <h1>LEADERBOARD</h1>
+    <div class="mvp-badge">MVP OF TOURNAMENT: S-KAMRON</div>
+
+    <table class="leaderboard">
+        <tbody id="main-table"></tbody>
+    </table>
+</div>
+
+<script>
+    const teams = [
+        { name: "APEX PREDATORS", players: "JOKER, BEAST, STORM", pts: "22,450", r: 1 },
+        { name: "NEON PHANTOMS", players: "S-KAMRON, D-WAVE, T-SHOCK", pts: "21,910", r: 2 },
+        { name: "SHADOW WALKERS", players: "NIGHT, GHOST, BLADE", pts: "19,800", r: 3 }
+    ];
+
+    const table = document.getElementById('main-table');
+    teams.forEach((t, i) => {
+        const row = document.createElement('tr');
+        row.className = `row rank-${t.r}`;
+        row.innerHTML = `
+            <td style="width: 50px; font-weight: 900;">#${t.r}</td>
+            <td>
+                <span class="team-name">${t.name}</span>
+                <span class="player-list">${t.players}</span>
+            </td>
+            <td style="color: var(--blue); font-weight: bold;">${t.pts}</td>
+            <td style="text-align: right;">
+                <button class="btn btn-stats" onclick="showStats()">Stats</button>
+                <button class="btn btn-claim" onclick="handleClaim(${i})">Claim</button>
+            </td>
+        `;
+        table.appendChild(row);
+    });
+
+    function handleClaim(i) {
+        if(i === 0) alert("💰 ВЫПЛАТА: 500.000 РУБЛЕЙ.\nДоступ только для Apex Predators.");
+        else if(i === 1) document.getElementById('cert-overlay').style.display = 'flex';
+        else alert("Награда не предусмотрена.");
+    }
+
+    function showStats() { document.getElementById('stats-overlay').style.display = 'flex'; }
+    function closeAll() { 
+        document.getElementById('stats-overlay').style.display = 'none'; 
+        document.getElementById('cert-overlay').style.display = 'none'; 
+    }
+</script>
+</body>
+</html>
